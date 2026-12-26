@@ -926,6 +926,136 @@ const App = (() => {
     });
   }
 
+  /* ===================== RUN ALL (one button) =====================
+     UI only: calls the existing analysis functions in order.
+     No calculation lives here.
+     ================================================================ */
+  const field = id => document.getElementById(id).value.trim();
+  const wait  = ms => new Promise(done => setTimeout(done, ms));
+
+  let hasRun = false;     // analysed since the page opened
+  let inputsDirty = false; // something edited after the last run
+  let skipped = [];
+
+  function missingLabels(map) {
+    return Object.keys(map).filter(id => field(id) === '').map(id => map[id]);
+  }
+
+  function skipSection(name, outputId, missing) {
+    skipped.push(`<b>${name}</b> — missing ${missing.join(', ')}`);
+    UI.showInlineError(outputId, `Not run. Missing: ${missing.join(', ')}.`);
+  }
+
+  async function runAll() {
+    const btn = document.getElementById('runAllBtn');
+    if (btn.disabled) return;
+
+    const optMissing = missingLabels({
+      l1: 'CALL OI', l2: 'CALL COI', l3: 'CALL VOL', r1: 'PUT OI', r2: 'PUT COI', r3: 'PUT VOL'
+    });
+    const fiiMissing = missingLabels({ fii: 'FII', dii: 'DII', preOpen: 'Pre-Open', closePrice: 'Prev Close' });
+    const ovRes = field('ovRes'), ovSup = field('ovSup');
+
+    const msg = document.getElementById('inputMessage');
+    if (optMissing.length === 6 && fiiMissing.length === 4) {
+      UI.showInlineError('inputMessage', 'Fill in the Option Chain and FII / DII values first.');
+      return;
+    }
+    msg.innerHTML = '';
+    skipped = [];
+    UI.setLoading(btn, true);
+
+    try {
+      /* Each function works inside its own 250–300 ms timer. A timer started
+         right after it with the same delay always fires after it. */
+      if (optMissing.length) skipSection('Option Chain', 'optionResult', optMissing);
+      else { runOption(); await wait(300); }
+
+      if (fiiMissing.length) skipSection('FII / DII', 'fiiOutput', fiiMissing);
+      else { runFiiDii(); await wait(300); }
+
+      EntryPage.syncResistanceSupport();
+      const res = Store.get(CONFIG.LS.RESISTANCE), sup = Store.get(CONFIG.LS.SUPPORT);
+      const levelsMissing = [];
+      if (!res && ovRes === '') levelsMissing.push('Resistance (fill the Option Chain)');
+      if (!sup && ovSup === '') levelsMissing.push('Support (fill the Option Chain)');
+
+      /* Money Flow always uses the Option levels; manual ones only if there are none */
+      if (!res) document.getElementById('resistance').value = ovRes;
+      if (!sup) document.getElementById('support').value = ovSup;
+      const moneyMissing = levelsMissing.concat(missingLabels({ closePrice: 'Prev Close' }));
+      if (moneyMissing.length) skipSection('Money Flow', 'moneyFlowResult', moneyMissing);
+      else { runMoneyFlow(); await wait(300); }
+
+      if (ovRes !== '') document.getElementById('resEntry').value = ovRes;
+      if (ovSup !== '') document.getElementById('supEntry').value = ovSup;
+      const entryMissing = levelsMissing.concat(missingLabels({ preOpen: 'Pre-Open' }));
+      if (entryMissing.length) skipSection('Entry Setup', 'entryResult', entryMissing);
+      else {
+        EntryPage.detectPreopenType();   // levels may have just changed
+        EntryPage.runEntry(); await wait(250);
+      }
+
+      hasRun = true;
+      inputsDirty = false;
+      renderValuesUsed();
+      ResultPage.refresh();
+    } finally {
+      UI.setLoading(btn, false);
+    }
+    document.querySelector('.nav-btn[data-page="page-result"]').click();
+  }
+
+  function renderNotice() {
+    const el = document.getElementById('resultNotice');
+    let html = '';
+    if (!hasRun || inputsDirty) {
+      html += `<div class="autofill-banner warn notice-row">
+        <span>${hasRun ? '⚠️ Inputs changed after the last run — results below are old.' : '⚠️ Not analysed since the app was opened. Scores below are from the last saved run.'}</span>
+        <button class="action-btn" onclick="App.runAll()">Run now</button></div>`;
+    }
+    if (hasRun && skipped.length) {
+      html += `<div class="autofill-banner warn">⚠️ Not run:<br>${skipped.join('<br>')}<br>The final score still uses the last saved value for these.</div>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderValuesUsed() {
+    const v = id => { const x = field(id); return x === '' ? '—' : UI.fmt(Number(x)); };
+    const pick = id => { const s = document.getElementById(id); return s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : '—'; };
+    const row = (k, val) => `<div class="row-space"><span>${k}</span><b>${val}</b></div>`;
+    const pair = (k, c, p) => `<tr><th scope="row">${k}</th><td>${v(c)}</td><td>${v(p)}</td></tr>`;
+    const gap = field('preOpen') !== '' && field('closePrice') !== ''
+      ? UI.fmt(+(Number(field('preOpen')) - Number(field('closePrice'))).toFixed(2)) : '—';
+
+    document.getElementById('valuesUsed').innerHTML = `
+      <table class="values-table">
+        <thead><tr><th></th><th scope="col">CALL</th><th scope="col">PUT</th></tr></thead>
+        <tbody>${pair('OI', 'l1', 'r1')}${pair('COI', 'l2', 'r2')}${pair('VOL', 'l3', 'r3')}${pair('ATM IV', 'calliv', 'putiv')}</tbody>
+      </table>
+      ${row('FII (Cr)', v('fii'))}
+      ${row('DII (Cr)', v('dii'))}
+      ${row('Pre-Open / Today Open', v('preOpen'))}
+      ${row('Prev Close', v('closePrice'))}
+      ${row('Gap (points)', gap)}
+      ${row('India VIX', currentVix.toFixed(1))}
+      ${row('Last Day Behaviour', pick('lastBehaviour'))}
+      ${row('Trend', pick('trend'))}
+      ${row('Opening Type', pick('preopenType'))}
+      ${row('PUT IV &gt; CALL IV ticked', document.getElementById('putIvGtCall').checked ? 'Yes' : 'No')}
+      ${field('ovRes') !== '' ? row('Manual Resistance (entry)', v('ovRes')) : ''}
+      ${field('ovSup') !== '' ? row('Manual Support (entry)', v('ovSup')) : ''}`;
+  }
+
+  function bindRunState() {
+    const page = document.getElementById('page-input');
+    const markDirty = () => { inputsDirty = true; };
+    page.addEventListener('input', markDirty);
+    page.addEventListener('change', markDirty);
+    page.addEventListener('click', e => { if (e.target.closest('.vix-btn')) markDirty(); });
+    renderValuesUsed();
+  }
+
   /* ===================== NAV / TIME ===================== */
   function bindNav() {
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -936,13 +1066,12 @@ const App = (() => {
         document.querySelectorAll('.page-card').forEach(p => p.classList.remove('active'));
         const el = document.getElementById(target);
         if (el) el.classList.add('active');
-        if (target === 'page-result') ResultPage.refresh();
-        if (target === 'page-money')  MoneyPage.syncAutoFill();
-        if (target === 'page-entry')  {
-          EntryPage.syncResistanceSupport();
-          EntryPage.loadAutoInfo();
-          EntryPage.syncAutoFill();
+        if (target === 'page-result') {
+          if (!hasRun) renderValuesUsed();
+          renderNotice();
+          ResultPage.refresh();
         }
+        document.getElementById('main-content').scrollTop = 0;
       });
     });
   }
@@ -989,12 +1118,14 @@ const App = (() => {
     EntryPage.detectPreopenType();
 
     ResultPage.refresh();
+    bindRunState();
   }
 
   /* ===================== PUBLIC API ===================== */
   return {
     vixBand,
     entryVixRegime,
+    runAll,
     runOption,
     runFiiDii,
     runMoneyFlow,

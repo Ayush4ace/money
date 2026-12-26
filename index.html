@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
   <title>Trading Dashboard · Weighted Engine</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
@@ -84,14 +84,13 @@
       </div>
     </div>
     <div id="top-nav">
-      <button class="nav-btn active" data-page="page-option"><span class="nav-icon">📊</span>Option</button>
-      <button class="nav-btn" data-page="page-fiidii"><span class="nav-icon">🏛️</span>FII/DII</button>
-      <button class="nav-btn" data-page="page-money"><span class="nav-icon">💰</span>Money</button>
+      <button class="nav-btn active" data-page="page-input"><span class="nav-icon">✍️</span>Input</button>
       <button class="nav-btn" data-page="page-result"><span class="nav-icon">📌</span>Result</button>
-      <button class="nav-btn" data-page="page-entry"><span class="nav-icon">🎯</span>Entry</button>
     </div>
   </div>
   <div id="main-content">
+    <!-- ============ TAB 1: INPUT (every field once) ============ -->
+    <div id="page-input" class="page-card active">
     <div class="vix-container">
       <div class="vix-label-group"><span class="label">📊 Market Behavior</span></div>
       <div class="vix-control-wrapper">
@@ -103,69 +102,88 @@
       <span class="vix-status" id="vixStatus">⚖️ Range Volatility</span>
     </div>
 
-    <!-- OPTION PAGE -->
-    <div id="page-option" class="page-card active">
       <div class="card">
-        <h2><span class="card-icon">📈</span> Option Chain Analysis</h2>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <h2><span class="card-icon">📈</span> Option Chain</h2>
+        <div class="grid-2">
           <div>
             <div class="input-group"><label>CALL OI</label><input type="number" id="l1" placeholder="CALL OI" /></div>
             <div class="input-group"><label>CALL COI</label><input type="number" id="l2" placeholder="CALL COI" /></div>
             <div class="input-group"><label>CALL VOL</label><input type="number" id="l3" placeholder="CALL VOL" /></div>
             <div class="input-group"><label>ATM CALL IV</label><input type="number" id="calliv" placeholder="CALL IV" /></div>
-            <div class="result-box" id="lout" style="border-left-color:#2563eb;">LEFT ANALYSIS</div>
           </div>
           <div>
             <div class="input-group"><label>PUT OI</label><input type="number" id="r1" placeholder="PUT OI" /></div>
             <div class="input-group"><label>PUT COI</label><input type="number" id="r2" placeholder="PUT COI" /></div>
             <div class="input-group"><label>PUT VOL</label><input type="number" id="r3" placeholder="PUT VOL" /></div>
             <div class="input-group"><label>ATM PUT IV</label><input type="number" id="putiv" placeholder="PUT IV" /></div>
-            <div class="result-box" id="rout" style="border-left-color:#2563eb;">RIGHT ANALYSIS</div>
           </div>
         </div>
-        <button class="btn-primary" onclick="App.runOption(event)"><span class="btn-text">🚀 RUN OPTION ANALYSIS</span><span class="btn-loader">⏳</span></button>
-        <div id="optionResult"></div>
       </div>
-    </div>
 
-    <!-- FII/DII PAGE -->
-    <div id="page-fiidii" class="page-card">
       <div class="card">
-        <h2><span class="card-icon">🏛️</span> FII / DII</h2>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div><div class="input-group"><label>DII (Cr)</label><input type="number" id="dii" placeholder="4200" /></div>
-          <div class="input-group"><label>Pre‑Open</label><input type="number" id="preOpen" placeholder="24620" /></div></div>
-          <div><div class="input-group"><label>FII (Cr)</label><input type="number" id="fii" placeholder="-3500" /></div>
-          <div class="input-group"><label>Prev Close</label><input type="number" id="closePrice" placeholder="24500" /></div></div>
+        <h2><span class="card-icon">🏛️</span> FII / DII &amp; Price</h2>
+        <div class="grid-2">
+          <div class="input-group"><label>FII (Cr)</label><input type="number" id="fii" placeholder="-3500" /></div>
+          <div class="input-group"><label>DII (Cr)</label><input type="number" id="dii" placeholder="4200" /></div>
+          <div class="input-group"><label>🌅 Pre‑Open / Today Open</label><input type="number" id="preOpen" placeholder="24620" /></div>
+          <div class="input-group"><label>📉 Prev Close</label><input type="number" id="closePrice" placeholder="24500" /></div>
         </div>
-        <button class="btn-primary" onclick="App.runFiiDii(event)"><span class="btn-text">📊 Run Institutional Analysis</span><span class="btn-loader">⏳</span></button>
-        <div id="fiiOutput"></div>
       </div>
-    </div>
 
-    <!-- MONEY FLOW PAGE -->
-    <div id="page-money" class="page-card">
       <div class="card">
-        <h2><span class="card-icon">💰</span> Money Flow</h2>
-        <div id="moneyAutofillBanner" class="autofill-banner">⏳ Loading Resistance &amp; Support from Option Analysis…</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <h2><span class="card-icon">🎯</span> Market Context</h2>
+        <div class="grid-2">
           <div class="input-group">
-            <label>🔺 Resistance (COI) <span style="font-weight:500;color:#94a3b8;font-size:0.6rem;">auto from Option</span></label>
-            <input type="number" id="resistance" placeholder="24700" />
+            <label>📊 Last Day Behaviour</label>
+            <select id="lastBehaviour">
+              <option value="zone">Range Zone</option>
+              <option value="breakdown">Breakdown</option>
+              <option value="breakout">Breakout</option>
+            </select>
           </div>
           <div class="input-group">
-            <label>🔻 Support (COI) <span style="font-weight:500;color:#94a3b8;font-size:0.6rem;">auto from Option</span></label>
-            <input type="number" id="support" placeholder="24300" />
+            <label>📈 Trend</label>
+            <select id="trend"><option value="bullish">Bullish</option><option value="bearish">Bearish</option></select>
           </div>
         </div>
-        <div class="input-group"><label>📍 Close Price</label><input type="number" id="spot" placeholder="24500" /></div>
-        <button class="btn-primary" onclick="App.runMoneyFlow(event)"><span class="btn-text">📊 Analyze Money Flow</span><span class="btn-loader">⏳</span></button>
-        <div id="moneyFlowResult"></div>
+        <div class="input-group">
+          <label>🚀 Opening Type <span id="preopenTypeBadge" class="mini-badge">auto</span></label>
+          <select id="preopenType">
+            <option value="gapup">Gap Up</option>
+            <option value="gapdown">Gap Down</option>
+            <option value="sideways">Sideways</option>
+          </select>
+        </div>
+        <div id="preopenTypeHint" class="field-hint">Auto-detected from Today Open vs Resistance / Support.</div>
+
+        <label class="flag-box" style="display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.72rem; font-weight:700; cursor:pointer; margin-bottom:10px;">
+          <input type="checkbox" id="putIvGtCall" style="width:auto;" />
+          PUT IV &gt; CALL IV (short covering rally possible on Gap Up)
+        </label>
+
+        <details class="override-box">
+          <summary>Set Resistance / Support manually (optional)</summary>
+          <div class="field-hint">Leave blank to use the levels calculated from the Option Chain. Applies to the entry setup only.</div>
+          <div class="grid-2">
+            <div class="input-group"><label>🔴 Resistance</label><input type="number" id="ovRes" placeholder="Auto" /></div>
+            <div class="input-group"><label>🟢 Support</label><input type="number" id="ovSup" placeholder="Auto" /></div>
+          </div>
+        </details>
       </div>
+
+      <div id="inputMessage"></div>
+      <button class="btn-primary" id="runAllBtn" onclick="App.runAll()"><span class="btn-text">🚀 RUN FULL ANALYSIS</span><span class="btn-loader">⏳</span></button>
     </div>
 
-    <!-- RESULT PAGE -->
+    <!-- ============ TAB 2: RESULT (every value + every output) ============ -->
     <div id="page-result" class="page-card">
+      <div id="resultNotice"></div>
+
+      <div class="card">
+        <h2><span class="card-icon">🎯</span> Entry · Stop Loss · Target</h2>
+        <div id="entryResult"><div class="empty-note">Not analysed yet.</div></div>
+      </div>
+
       <div class="card">
         <h2><span class="card-icon">📌</span> Final Result (Weighted)</h2>
         <div style="font-size:0.8rem; background:#f8fafc; padding:12px 14px; border-radius:12px; margin-bottom:12px; border:1px solid #eef2f7;">
@@ -222,75 +240,47 @@
             <div class="focus-item neutral"><span class="focus-icon">⏳</span><span class="focus-text">Run Option Analysis to load IV structure…</span></div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-icon">📋</span> Values Used</h2>
+        <div id="valuesUsed"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-icon">📈</span> Option Chain Analysis</h2>
+        <div class="grid-2">
+          <div class="result-box" id="lout" style="border-left-color:#2563eb;">LEFT ANALYSIS</div>
+          <div class="result-box" id="rout" style="border-left-color:#2563eb;">RIGHT ANALYSIS</div>
+        </div>
+        <div id="optionResult"><div class="empty-note">Not analysed yet.</div></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-icon">🏛️</span> FII / DII Analysis</h2>
+        <div id="fiiOutput"><div class="empty-note">Not analysed yet.</div></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-icon">💰</span> Money Flow</h2>
+        <div id="moneyFlowResult"><div class="empty-note">Not analysed yet.</div></div>
+      </div>
+
         <div style="margin-top:8px; text-align:center; font-size:0.65rem; color:#94a3b8;"><span id="todayDate"></span></div>
         <div style="margin-top:8px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
           <button class="action-btn export" onclick="App.exportData()">📤 Export</button>
           <button class="action-btn reset" onclick="App.resetAll()">🔄 Reset</button>
         </div>
-      </div>
     </div>
 
-    <!-- ENTRY PAGE -->
-    <div id="page-entry" class="page-card">
-      <div class="card">
-        <h2><span class="card-icon">🎯</span> Entry Level</h2>
-        <div id="autofillBanner" class="autofill-banner">⏳ Loading FII &amp; VIX from dashboard…</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="input-group">
-            <label>🏛️ FII (auto) <span style="font-weight:500;color:#94a3b8;">from FII/DII page</span></label>
-            <input type="number" id="fiiAuto" readonly placeholder="Auto" />
-          </div>
-          <div class="input-group">
-            <label>📊 India VIX (auto) <span style="font-weight:500;color:#94a3b8;">from header VIX</span></label>
-            <input type="number" id="vixAuto" readonly placeholder="Auto" step="0.1" />
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="input-group"><label>🔴 Resistance</label><input type="number" id="resEntry" value="24300" /></div>
-          <div class="input-group"><label>🟢 Support</label><input type="number" id="supEntry" value="24200" /></div>
-        </div>
-        <div class="input-group">
-          <label>📐 Range (R − S) <span id="entryRangeBadge" style="display:inline-block; margin-left:6px; padding:2px 10px; border-radius:20px; background:#e0e7ff; color:#3730a3; font-size:0.65rem; font-weight:700;">auto</span></label>
-          <input type="number" id="entryRangeValue" readonly placeholder="Auto-calculated" />
-          <div style="margin-top:5px; font-size:0.7rem; color:#64748b;">Auto = R − S. Supported: 0 / 100 / 150 / 200 / 200+.</div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="input-group">
-            <label>📊 Last Day Behaviour</label>
-            <select id="lastBehaviour">
-              <option value="zone">Range Zone</option>
-              <option value="breakdown">Breakdown</option>
-              <option value="breakout">Breakout</option>
-            </select>
-          </div>
-          <div class="input-group"><label>📉 Last Day Close</label><input type="number" id="lastClose" placeholder="Last day close" /></div>
-        </div>
-        <div class="input-group"><label>🌅 Today Open / Spot Price</label><input type="number" id="todayOpen" placeholder="Enter today open / spot" /></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="input-group">
-            <label>📈 Trend</label>
-            <select id="trend"><option value="bullish">Bullish</option><option value="bearish">Bearish</option></select>
-          </div>
-          <div class="input-group">
-            <label>🚀 Opening Type <span id="preopenTypeBadge" style="display:inline-block; margin-left:6px; padding:2px 8px; border-radius:20px; background:#e0e7ff; color:#3730a3; font-size:0.6rem; font-weight:700;">auto</span></label>
-            <select id="preopenType">
-              <option value="gapup">Gap Up</option>
-              <option value="gapdown">Gap Down</option>
-              <option value="sideways">Sideways</option>
-            </select>
-          </div>
-        </div>
-        <div id="preopenTypeHint" style="margin-top:-4px; margin-bottom:8px; font-size:0.7rem; color:#64748b;">Auto-detected from Today Open vs Resistance / Support.</div>
-
-        <label class="flag-box" style="display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.72rem; font-weight:700; cursor:pointer; margin-bottom:10px;">
-          <input type="checkbox" id="putIvGtCall" style="width:auto;" />
-          PUT IV &gt; CALL IV (short covering rally possible on Gap Up)
-        </label>
-
-        <div id="autoInfoEntry" class="auto-info">⏳ Resistance &amp; Support will load from Option Analysis</div>
-        <button class="btn-primary" onclick="App.runEntry(event)"><span class="btn-text">🎯 Check Trade Setup</span><span class="btn-loader">⏳</span></button>
-        <div id="entryResult"></div>
-      </div>
+    <!-- Auto-filled copies the calculation code reads by id. Hidden so no value is asked for twice. -->
+    <div id="linkedFields" hidden>
+      <input type="number" id="todayOpen" /><input type="number" id="lastClose" /><input type="number" id="spot" />
+      <input type="number" id="resistance" /><input type="number" id="support" />
+      <input type="number" id="resEntry" value="24300" /><input type="number" id="supEntry" value="24200" />
+      <input type="number" id="entryRangeValue" /><span id="entryRangeBadge"></span>
+      <input type="number" id="fiiAuto" /><input type="number" id="vixAuto" step="0.1" />
+      <div id="moneyAutofillBanner"></div><div id="autofillBanner"></div><div id="autoInfoEntry"></div>
     </div>
   </div>
 
@@ -304,11 +294,11 @@
 
 <!-- ============ SCRIPTS (order matters) ============ -->
 <!-- ============ SCRIPTS (order matters) ============ -->
-<script src="config.js"></script>
-<script src="scoring.js"></script>
-<script src="result-engine.js"></script>
-<script src="entry-page.js"></script>   <!-- NEW -->
-<script src="app.js"></script>
-<script src="pre-session.js"></script>
+<script src="config.js?v=3"></script>
+<script src="scoring.js?v=3"></script>
+<script src="result-engine.js?v=3"></script>
+<script src="entry-page.js?v=3"></script>   <!-- NEW -->
+<script src="app.js?v=3"></script>
+<script src="pre-session.js?v=3"></script>
 </body>
 </html>

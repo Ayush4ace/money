@@ -421,3 +421,22 @@ select.preopen-sideways { border-color: #f59e0b !important; }
 .conf-summary-value.high   { background: #166534; color: #dcfce7; }
 .conf-summary-value.medium { background: #92400e; color: #fef3c7; }
 .conf-summary-value.low    { background: #7f1d1d; color: #fee2e2; }
+
+/* ============ TWO-TAB LAYOUT ============ */
+#top-nav .nav-btn { flex: 1 1 0; font-size: 0.8rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.grid-2 > * { min-width: 0; }
+.mini-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 20px; background: #e0e7ff; color: #3730a3; font-size: 0.6rem; font-weight: 700; }
+.field-hint { margin: -4px 0 10px; font-size: 0.7rem; color: #64748b; line-height: 1.4; }
+.override-box summary { padding: 8px 0; font-size: 0.75rem; font-weight: 700; color: #2563eb; cursor: pointer; }
+.override-box .field-hint { margin-top: 2px; }
+.empty-note { padding: 10px 0; font-size: 0.78rem; color: #64748b; text-align: center; }
+.notice-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.notice-row .action-btn { flex-shrink: 0; font-weight: 700; }
+#inputMessage .result-box { margin: 0 0 10px; }
+.values-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.values-table th, .values-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; text-align: right; }
+.values-table th:first-child { text-align: left; font-weight: 600; color: #334155; }
+.values-table td { font-weight: 700; }
+.values-table thead th:nth-child(2) { color: #16a34a; }
+.values-table thead th:nth-child(3) { color: #dc2626; }
