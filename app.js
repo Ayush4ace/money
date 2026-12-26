@@ -439,40 +439,6 @@ const App = (() => {
   const ResultPage = (() => {
     function refresh() {
       const r = ResultEngine.compute();
-      const w = CONFIG.WEIGHTS;
-
-      const optBiasTxt   = Store.get(CONFIG.LS.OPT_BIAS,   '—') || '—';
-      const fiiBiasTxt   = Store.get(CONFIG.LS.FII_BIAS,   '—') || '—';
-      const moneyBiasTxt = Store.get(CONFIG.LS.MONEY_BIAS, '—') || '—';
-
-      const optScorePct   = (r.optScore   * w.option * 100);
-      const fiiScorePct   = (r.fiiScore   * w.fii    * 100);
-      const moneyScorePct = (r.moneyScore * w.money  * 100);
-
-      const setScore = (id, val) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = (val >= 0 ? '+' : '') + val.toFixed(1);
-        el.className = 'w-score ' + UI.scoreClass(val, 0);
-      };
-      setScore('wOptScore',   optScorePct);
-      setScore('wFiiScore',   fiiScorePct);
-      setScore('wMoneyScore', moneyScorePct);
-
-      const setBias = (id, txt) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = txt;
-      };
-      setBias('wOptBias',   optBiasTxt);
-      setBias('wFiiBias',   fiiBiasTxt);
-      setBias('wMoneyBias', moneyBiasTxt);
-
-      const wTotalEl = document.getElementById('wTotal');
-      if (wTotalEl) {
-        wTotalEl.textContent = (r.weighted >= 0 ? '+' : '') + r.weighted.toFixed(2);
-        wTotalEl.className = 'total-score ' + UI.scoreClass(r.weighted, 0);
-      }
 
       document.getElementById('rRange').textContent     = UI.fmt(r.rangeVal);
       document.getElementById('rRes').textContent       = UI.fmt(r.resistance);
@@ -488,12 +454,6 @@ const App = (() => {
                              : overlay.cls === 'neg' ? '#fee2e2' : '#f1f5f9';
       badge.style.color      = overlay.cls === 'pos' ? '#166534'
                              : overlay.cls === 'neg' ? '#991b1b' : '#64748b';
-
-      const tradeText = document.getElementById('finalTradeText');
-      tradeText.textContent = overlay.trade;
-      tradeText.style.color = overlay.color;
-      const tradeBox = document.getElementById('finalTradeBox');
-      if (tradeBox) tradeBox.style.borderLeftColor = overlay.color;
 
       const focusBox = document.getElementById('intradayFocusItems');
       if (focusBox) {
