@@ -1011,11 +1011,11 @@ const App = (() => {
     let html = '';
     if (!hasRun || inputsDirty) {
       html += `<div class="autofill-banner warn notice-row">
-        <span>${hasRun ? '⚠️ Inputs changed after the last run — results below are old.' : '⚠️ Not analysed since the app was opened. Scores below are from the last saved run.'}</span>
+        <span>${hasRun ? '⚠️ Inputs changed after the last run — results below are old.' : '⚠️ Not analysed since the app was opened. Press Run now to update.'}</span>
         <button class="action-btn" onclick="App.runAll()">Run now</button></div>`;
     }
     if (hasRun && skipped.length) {
-      html += `<div class="autofill-banner warn">⚠️ Not run:<br>${skipped.join('<br>')}<br>The final score still uses the last saved value for these.</div>`;
+      html += `<div class="autofill-banner warn">⚠️ Not run:<br>${skipped.join('<br>')}</div>`;
     }
     el.innerHTML = html;
   }

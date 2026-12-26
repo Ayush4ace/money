@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
   <title>Trading Dashboard · Weighted Engine</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -125,8 +125,8 @@
         <div class="grid-2">
           <div class="input-group"><label>FII (Cr)</label><input type="number" id="fii" placeholder="-3500" /></div>
           <div class="input-group"><label>DII (Cr)</label><input type="number" id="dii" placeholder="4200" /></div>
-          <div class="input-group"><label>🌅 Pre‑Open / Today Open</label><input type="number" id="preOpen" placeholder="24620" /></div>
           <div class="input-group"><label>📉 Prev Close</label><input type="number" id="closePrice" placeholder="24500" /></div>
+          <div class="input-group"><label>🌅 Pre‑Open / Today Open</label><input type="number" id="preOpen" placeholder="24620" /></div>
         </div>
       </div>
 
@@ -175,7 +175,7 @@
       <button class="btn-primary" id="runAllBtn" onclick="App.runAll()"><span class="btn-text">🚀 RUN FULL ANALYSIS</span><span class="btn-loader">⏳</span></button>
     </div>
 
-    <!-- ============ TAB 2: RESULT (every value + every output) ============ -->
+    <!-- ============ TAB 2: RESULT (entry setup + confidence) ============ -->
     <div id="page-result" class="page-card">
       <div id="resultNotice"></div>
 
@@ -184,6 +184,29 @@
         <div id="entryResult"><div class="empty-note">Not analysed yet.</div></div>
       </div>
 
+        <div id="confidenceBox" class="confidence-box">
+          <h3>🎯 Confidence</h3>
+           <div id="confidenceItems">
+            <div class="conf-item neutral">
+             <span class="conf-icon">⏳</span>
+             <span class="conf-text">Run Option Analysis + FII/DII to load confidence rules…</span>
+           </div>
+          </div>
+        <div class="conf-summary" id="confidenceSummary">
+           <span class="conf-summary-label">CONFIDENCE SCORE</span>
+            <span class="conf-summary-value" id="confidenceScore">—</span>
+          </div>
+        </div>
+
+        <div style="margin-top:8px; text-align:center; font-size:0.65rem; color:#94a3b8;"><span id="todayDate"></span></div>
+        <div style="margin-top:8px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="action-btn export" onclick="App.exportData()">📤 Export</button>
+          <button class="action-btn reset" onclick="App.resetAll()">🔄 Reset</button>
+        </div>
+    </div>
+
+    <!-- Outputs not shown on screen. Kept because the calculation code writes to / reads from them. -->
+    <div id="hiddenOutputs" hidden>
       <div class="card">
         <h2><span class="card-icon">📌</span> Final Result (Weighted)</h2>
         <div style="font-size:0.8rem; background:#f8fafc; padding:12px 14px; border-radius:12px; margin-bottom:12px; border:1px solid #eef2f7;">
@@ -220,20 +243,6 @@
         <div class="result-box" id="finalTradeBox" style="border-left-color:#2563eb; font-size:0.95rem; text-align:center;">
           FINAL TRADE : <span id="finalTradeText" style="font-weight:800;">—</span>
         </div>
-            <!-- ✅ CONFIDENCE BLOCK (NEW) -->
-        <div id="confidenceBox" class="confidence-box">
-          <h3>🎯 Confidence</h3>
-           <div id="confidenceItems">
-            <div class="conf-item neutral">
-             <span class="conf-icon">⏳</span>
-             <span class="conf-text">Run Option Analysis + FII/DII to load confidence rules…</span>
-           </div>
-          </div>
-        <div class="conf-summary" id="confidenceSummary">
-           <span class="conf-summary-label">CONFIDENCE SCORE</span>
-            <span class="conf-summary-value" id="confidenceScore">—</span>
-          </div>
-        </div>
         <div class="intraday-focus" id="intradayFocusBox">
           <h3>🎯 Intraday Focus</h3>
           <div id="intradayFocusItems">
@@ -265,12 +274,6 @@
         <h2><span class="card-icon">💰</span> Money Flow</h2>
         <div id="moneyFlowResult"><div class="empty-note">Not analysed yet.</div></div>
       </div>
-
-        <div style="margin-top:8px; text-align:center; font-size:0.65rem; color:#94a3b8;"><span id="todayDate"></span></div>
-        <div style="margin-top:8px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button class="action-btn export" onclick="App.exportData()">📤 Export</button>
-          <button class="action-btn reset" onclick="App.resetAll()">🔄 Reset</button>
-        </div>
     </div>
 
     <!-- Auto-filled copies the calculation code reads by id. Hidden so no value is asked for twice. -->
@@ -294,11 +297,11 @@
 
 <!-- ============ SCRIPTS (order matters) ============ -->
 <!-- ============ SCRIPTS (order matters) ============ -->
-<script src="config.js?v=3"></script>
-<script src="scoring.js?v=3"></script>
-<script src="result-engine.js?v=3"></script>
-<script src="entry-page.js?v=3"></script>   <!-- NEW -->
-<script src="app.js?v=3"></script>
-<script src="pre-session.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="scoring.js?v=4"></script>
+<script src="result-engine.js?v=4"></script>
+<script src="entry-page.js?v=4"></script>   <!-- NEW -->
+<script src="app.js?v=4"></script>
+<script src="pre-session.js?v=4"></script>
 </body>
 </html>
