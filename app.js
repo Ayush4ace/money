@@ -661,7 +661,6 @@ const App = (() => {
   function applyZoom() {
     const level = CONFIG.ZOOM_LEVELS[zoomIndex];
     document.body.style.zoom = (level / 100).toString();
-    if (typeof fixAppHeight === 'function') fixAppHeight();
     const el = document.getElementById('zoomLevelDisplay');
     if (el) el.textContent = level + '%';
     Store.set(CONFIG.LS.ZOOM, level);
@@ -738,57 +737,17 @@ const App = (() => {
     });
   }
 
-  /* ---- Mobile / Android standalone scroll fix ---- */
-  function fixAppHeight() {
-    const app = document.getElementById('app');
-    if (!app) return;
-    const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-    const zoom = parseFloat(document.body.style.zoom) || 1;
-    app.style.setProperty('--app-h', (vh / zoom) + 'px');
-  }
-
-  function refreshMainScroll() {
-    const mc = document.getElementById('main-content');
-    if (!mc) return;
-    const top = mc.scrollTop;
-    mc.style.overflowY = 'hidden';
-    void mc.offsetHeight;
-    mc.style.overflowY = '';
-    mc.scrollTop = top;
-  }
-
-  function setupMobileScrollFix() {
-    const resetDoc = () => {
-      if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-      }
-    };
-    const onViewportChange = () => { fixAppHeight(); resetDoc(); refreshMainScroll(); };
-
-    fixAppHeight();
-    window.addEventListener('resize', onViewportChange);
-    window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 300));
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportChange);
-    window.addEventListener('scroll', resetDoc, { passive: true });
-    document.addEventListener('focusout', () => setTimeout(onViewportChange, 100));
-
+  /* ---- Mobile: close the keyboard when a main button is tapped ----
+     The page itself scrolls (see style.css). Do not move scrolling into an
+     inner box: the Android app wrapper only looks at the page position, so it
+     would treat every upward scroll as pull-to-refresh. */
+  function bindKeyboardClose() {
     document.addEventListener('click', e => {
       const btn = e.target.closest && e.target.closest('.btn-primary');
       if (btn && document.activeElement && document.activeElement !== document.body) {
         document.activeElement.blur();
       }
     }, true);
-
-    const mc = document.getElementById('main-content');
-    if (mc && window.MutationObserver) {
-      let t = null;
-      new MutationObserver(() => {
-        clearTimeout(t);
-        t = setTimeout(() => { resetDoc(); refreshMainScroll(); }, 60);
-      }).observe(mc, { childList: true, subtree: true, characterData: true });
-    }
   }
 
   /* ============================================================
@@ -1031,7 +990,7 @@ const App = (() => {
           renderNotice();
           ResultPage.refresh();
         }
-        document.getElementById('main-content').scrollTop = 0;
+        window.scrollTo(0, 0);
       });
     });
   }
@@ -1052,7 +1011,7 @@ const App = (() => {
   /* ===================== INIT ===================== */
   function init() {
     bindVix();
-    setupMobileScrollFix();
+    bindKeyboardClose();
     bindNav();
     startClock();
     applyZoom();
